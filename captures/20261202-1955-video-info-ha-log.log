@@ -1,0 +1,19 @@
+# Answers to read-only video info queries, sent through HA (denonavr.get_command)
+# on 2026-12-02 19:54-19:58 (Finnish time). Input APPLE TV, playing, PCM 48 kHz 7.1.
+# Copied from HA's debug log (logger denonavr: debug). Queries without a reply are
+# listed in custom_components/denonavr/video_status.py.
+# SSINFSIGRES ?
+<< SSINFSIGRES I4K24
+<< SSINFSIGRES O4K24
+# SSINFSIGHDR ?
+<< SSINFSIGHDR I---
+<< SSINFSIGHDR O---
+# VSSCH ? / VSVPM ? / VSMONI ?
+<< VSSCHAUTO
+<< VSVPMAUTO
+<< VSMONI1
+# SSINFSIGPIX ?
+<< SSINFSIGPIX 11
+# SSINFSIGFRL ?
+<< SSINFSIGFRL I---
+<< SSINFSIGFRL O---

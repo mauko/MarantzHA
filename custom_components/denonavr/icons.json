@@ -73,6 +73,27 @@
       },
       "firmware_version": {
         "default": "mdi:chip"
+      },
+      "video_input_resolution": {
+        "default": "mdi:video-input-hdmi"
+      },
+      "video_output_resolution": {
+        "default": "mdi:television"
+      },
+      "video_input_hdr": {
+        "default": "mdi:hdr"
+      },
+      "video_output_hdr": {
+        "default": "mdi:hdr"
+      },
+      "video_input_hdmi_link": {
+        "default": "mdi:connection"
+      },
+      "video_output_hdmi_link": {
+        "default": "mdi:connection"
+      },
+      "video_pixel_format": {
+        "default": "mdi:palette"
       }
     },
     "binary_sensor": {

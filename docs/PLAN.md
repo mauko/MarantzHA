@@ -28,6 +28,7 @@
   | HDMI output | select | `VS` (library has it) |
   | Room size, Audio restorer, Delay | sensor/select | `PS…` (library has it) |
   | ✅ Input signal / sample rate / channels | sensor | candidates in protocol-notes; verify |
+  | ✅ Video resolution / HDR / HDMI link (in and out) | sensor | `SSINFSIGRES/HDR/FRL/PIX ?` |
 - [x] Dirac select options use the real filter names from `OPDLSSL{n}NAME` (fallback "Slot n"); attributes: filter type (ART), imported or empty
 - [x] Sensors from verified events: `SYSDA` (input format), `SYSMI` (decoded mode), `SSINFAISSIG`,
       `SSINFAISFSV` (sample rate), `SSSMG`, `PSDELAY`; binary sensors "Dirac Live active" and setup menu

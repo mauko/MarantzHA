@@ -135,6 +135,27 @@
       },
       "firmware_version": {
         "name": "Laiteohjelmiston versio"
+      },
+      "video_input_resolution": {
+        "name": "Videon tulotarkkuus"
+      },
+      "video_output_resolution": {
+        "name": "Videon lähtötarkkuus"
+      },
+      "video_input_hdr": {
+        "name": "Videon tulo-HDR"
+      },
+      "video_output_hdr": {
+        "name": "Videon lähtö-HDR"
+      },
+      "video_input_hdmi_link": {
+        "name": "Videon tulon HDMI-linkki"
+      },
+      "video_output_hdmi_link": {
+        "name": "Videon lähdön HDMI-linkki"
+      },
+      "video_pixel_format": {
+        "name": "Videon pikselimuotokoodi"
       }
     },
     "binary_sensor": {

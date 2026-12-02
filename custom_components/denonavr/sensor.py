@@ -9,10 +9,12 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import EntityCategory, UnitOfFrequency, UnitOfTime
-from homeassistant.core import HomeAssistant
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.event import async_call_later
 
 from denonavr import DenonAVR
+from denonavr.const import ALL_ZONES
 from denonavr.exceptions import DenonAvrError
 
 from . import DenonavrConfigEntry
@@ -39,6 +41,17 @@ from .firmware import DenonFirmwareSensor
 from .setting_entity import DenonSettingEntity
 from .speaker_sensor import SpeakerHub
 from .speakers import SPEAKER_CONFIG_QUERY, SPEAKER_QUERY
+from .video_status import (
+    INPUT_FRL,
+    INPUT_HDR,
+    INPUT_RESOLUTION,
+    OUTPUT_FRL,
+    OUTPUT_HDR,
+    OUTPUT_RESOLUTION,
+    PIXEL_FORMAT,
+    VIDEO_QUERIES,
+    parse_video,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -69,8 +82,19 @@ async def async_setup_entry(
             DenonChannelMapSensor(receiver, config_entry, ACTIVE_SPEAKERS),
             DenonChannelMapSensor(receiver, config_entry, INPUT_CHANNELS),
             DenonLipSyncValueSensor(receiver, config_entry),
+            DenonVideoSensor(receiver, config_entry, INPUT_RESOLUTION),
+            DenonVideoSensor(receiver, config_entry, OUTPUT_RESOLUTION),
+            DenonVideoSensor(receiver, config_entry, INPUT_HDR),
+            DenonVideoSensor(receiver, config_entry, OUTPUT_HDR),
+            DenonVideoSensor(receiver, config_entry, INPUT_FRL, diagnostic=True),
+            DenonVideoSensor(receiver, config_entry, OUTPUT_FRL, diagnostic=True),
+            DenonVideoSensor(receiver, config_entry, PIXEL_FORMAT, diagnostic=True),
         ]
     )
+
+    video = VideoInfoRefresher(hass, receiver)
+    video.async_start()
+    config_entry.async_on_unload(video.async_stop)
 
     hub = SpeakerHub(hass, receiver, config_entry, async_add_entities)
     hub.async_start()
@@ -81,6 +105,7 @@ async def async_setup_entry(
             return
         try:
             await receiver.async_send_telnet_commands(*INITIAL_QUERIES)
+            await receiver.async_send_telnet_commands(*VIDEO_QUERIES)
             # Speaker delays/distances are only pushed when they change, so
             # ask once. The answer lists every channel, configured or not.
             # The speaker config tells how many subwoofers there are (the
@@ -260,3 +285,90 @@ class DenonLipSyncValueSensor(DenonSettingEntity, SensorEntity):
     @override
     def native_value(self) -> int | None:
         return self._value
+
+
+class DenonVideoSensor(DenonTelnetEntity, SensorEntity):
+    """Video signal info: resolution, HDR format, HDMI link, pixel format."""
+
+    _telnet_events = ("SS",)
+
+    def __init__(
+        self,
+        receiver: DenonAVR,
+        config_entry: DenonavrConfigEntry,
+        key: str,
+        diagnostic: bool = False,
+    ) -> None:
+        """Initialize the sensor."""
+        super().__init__(receiver, config_entry, key)
+        self._key = key
+        self._value: str | None = None
+        if diagnostic:
+            self._attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    @override
+    def _handle_event(self, event: str, parameter: str) -> bool:
+        parsed = parse_video(event, parameter)
+        if parsed is None or parsed[0] != self._key or parsed[1] == self._value:
+            return False
+        self._value = parsed[1]
+        return True
+
+    @property
+    @override
+    def native_value(self) -> str | None:
+        return self._value
+
+
+class VideoInfoRefresher:
+    """Re-asks the video info after an input or signal change.
+
+    It isn't known yet whether the receiver pushes the SSINFSIG lines by
+    itself, so after a change of input, power or audio signal (which come
+    with a new video signal too) the read-only queries are sent again, once
+    the burst of lines has settled.
+    """
+
+    DELAY = 3.0
+
+    def __init__(self, hass: HomeAssistant, receiver: DenonAVR) -> None:
+        """Initialize."""
+        self._hass = hass
+        self._receiver = receiver
+        self._cancel: CALLBACK_TYPE | None = None
+
+    @callback
+    def async_start(self) -> None:
+        """Listen for the changes."""
+        for event in ("SI", "PW", "SS"):
+            self._receiver.register_callback(event, self._telnet_callback)
+
+    @callback
+    def async_stop(self) -> None:
+        """Stop listening."""
+        for event in ("SI", "PW", "SS"):
+            self._receiver.unregister_callback(event, self._telnet_callback)
+        if self._cancel:
+            self._cancel()
+            self._cancel = None
+
+    @callback
+    def _telnet_callback(self, zone: str, event: str, parameter: str) -> None:
+        if zone not in (self._receiver.zone, ALL_ZONES):
+            return
+        if event == "PW" and parameter.strip() != "ON":
+            return
+        if event == "SS" and not parameter.startswith("INFAISSIG"):
+            return
+        if self._cancel:
+            self._cancel()
+        self._cancel = async_call_later(self._hass, self.DELAY, self._async_query)
+
+    async def _async_query(self, _now: object) -> None:
+        self._cancel = None
+        if not self._receiver.telnet_connected:
+            return
+        try:
+            await self._receiver.async_send_telnet_commands(*VIDEO_QUERIES)
+        except DenonAvrError as err:
+            _LOGGER.debug("Video info queries failed: %s", err)

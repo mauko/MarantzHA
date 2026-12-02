@@ -90,6 +90,23 @@ renames), `SSHOS*` (HDMI/CEC settings), `SSPTSLSTHD*` (HDMI input assignments).
 - `OPALSSET ON|OFF` auto lip sync, `OPALSVAL 000` its value (ms, assumed), `OPALSDSP ON|OFF` unknown.
 - Pushed on input/signal changes; no query known, so they are unknown after a restart until the next change.
 
+## Video signal info ✅ (read-only queries, verified 2026-12-02)
+Sent through HA (`denonavr.get_command`) with Apple TV playing 4K 24 Hz SDR.
+Capture: `captures/20261202-1955-video-info-ha-log.log`. In HA since 2026.11.2.14 (`video_status.py`).
+
+| Query → answer | Meaning |
+|---|---|
+| `SSINFSIGRES ?` → `SSINFSIGRES I4K24`, `SSINFSIGRES O4K24` | Input (`I`) / output (`O`) resolution + refresh rate. Other formats (1080p etc.) not seen yet |
+| `SSINFSIGHDR ?` → `SSINFSIGHDR I---`, `O---` | HDR format; `---` = none (SDR). HDR10/HLG/Dolby Vision spellings not seen yet |
+| `SSINFSIGFRL ?` → `SSINFSIGFRL I---`, `O---` | HDMI 2.1 FRL rate; `---` = none (TMDS link) |
+| `SSINFSIGPIX ?` → `SSINFSIGPIX 11` | Pixel format / colour code, one value (not split I/O). Meaning unknown: collect more values |
+| `VSSCH ?` → `VSSCHAUTO`, `VSVPM ?` → `VSVPMAUTO`, `VSMONI ?` → `VSMONI1` | HDMI output resolution setting, video processing mode, monitor out (settings, not signal) |
+
+No reply: `SSINFSIG ?`, `SSINF ?`, `VSSC ?`, `VSASP ?` and `SSINFSIG` + CLS, CSP, COL, CLR, CLM, DEP, BIT,
+BTD, CDP, DPT, CPS, CSC, COD, VRR, ALM, QMS, FMT, CON, SPC, ENC, HDC, DSC, ASP, HDM.
+Not known yet whether the receiver pushes these by itself; HA re-asks 3 s after an input, power-on or
+audio signal (`SSINFAISSIG`) change.
+
 ## No reply on AV 20 ❌
 `CV?` (no direct reply, but CV lines arrive as events), `PSRSZ ?`, `PSRSTR ?`, `ECO?`.
 
@@ -101,3 +118,5 @@ renames), `SSHOS*` (HDMI/CEC settings), `SSPTSLSTHD*` (HDMI input assignments).
 - A query command for the OPDLS block (try `OPDLS ?`, `OPDLSSL ?`)
 - More `SSINFAISSIG` codes (DTS, DTS:X, TrueHD, PCM 2ch vs multich)
 - Other `OPDLSSL*TYP` values (filter without ART)
+- Video: `SSINFSIGHDR` values for HDR10/Dolby Vision/HLG, other `SSINFSIGRES` formats, what the
+  `SSINFSIGPIX` code means, and whether SSINFSIG lines are pushed on a video-only change
