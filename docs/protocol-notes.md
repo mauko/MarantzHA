@@ -91,7 +91,9 @@ renames), `SSHOS*` (HDMI/CEC settings), `SSPTSLSTHD*` (HDMI input assignments).
 - Pushed on input/signal changes; no query known, so they are unknown after a restart until the next change.
 
 ## Video signal info ✅ (read-only queries, verified 2026-12-02)
-Sent through HA (`denonavr.get_command`) with Apple TV playing 4K 24 Hz SDR.
+Sent through HA (`denonavr.get_command`) with Apple TV playing 4K 24 Hz SDR, and again at 22:26 with
+4K 50 Hz HDR10 (`SSINFSIGRES I4K50`, `SSINFSIGHDR IHDR10` / `OHDR10`, `SSINFSIGPIX 22`;
+`captures/20261202-2226-video-info-hdr10-ha-log.log`).
 Capture: `captures/20261202-1955-video-info-ha-log.log`. In HA since 2026.11.2.14 (`video_status.py`).
 
 | Query → answer | Meaning |
@@ -99,7 +101,7 @@ Capture: `captures/20261202-1955-video-info-ha-log.log`. In HA since 2026.11.2.1
 | `SSINFSIGRES ?` → `SSINFSIGRES I4K24`, `SSINFSIGRES O4K24` | Input (`I`) / output (`O`) resolution + refresh rate. Other formats (1080p etc.) not seen yet |
 | `SSINFSIGHDR ?` → `SSINFSIGHDR I---`, `O---` | HDR format; `---` = none (SDR). HDR10/HLG/Dolby Vision spellings not seen yet |
 | `SSINFSIGFRL ?` → `SSINFSIGFRL I---`, `O---` | HDMI 2.1 FRL rate; `---` = none (TMDS link) |
-| `SSINFSIGPIX ?` → `SSINFSIGPIX 11` | Pixel format / colour code, one value (not split I/O). Meaning unknown: collect more values |
+| `SSINFSIGPIX ?` → `SSINFSIGPIX 11` / `22` | Pixel format / colour code, one value (not split I/O). `11` = 4K24 SDR, receiver's info screen showed YCbCr 4:4:4 8 bit in and out. `22` = 4K50 HDR10 (YouTube). Decode once the info screen for `22` is known |
 | `VSSCH ?` → `VSSCHAUTO`, `VSVPM ?` → `VSVPMAUTO`, `VSMONI ?` → `VSMONI1` | HDMI output resolution setting, video processing mode, monitor out (settings, not signal) |
 
 No reply: `SSINFSIG ?`, `SSINF ?`, `VSSC ?`, `VSASP ?` and `SSINFSIG` + CLS, CSP, COL, CLR, CLM, DEP, BIT,
@@ -118,5 +120,5 @@ audio signal (`SSINFAISSIG`) change.
 - A query command for the OPDLS block (try `OPDLS ?`, `OPDLSSL ?`)
 - More `SSINFAISSIG` codes (DTS, DTS:X, TrueHD, PCM 2ch vs multich)
 - Other `OPDLSSL*TYP` values (filter without ART)
-- Video: `SSINFSIGHDR` values for HDR10/Dolby Vision/HLG, other `SSINFSIGRES` formats, what the
+- Video: `SSINFSIGHDR` values for Dolby Vision/HLG, other `SSINFSIGRES` formats, what the
   `SSINFSIGPIX` code means, and whether SSINFSIG lines are pushed on a video-only change

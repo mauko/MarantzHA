@@ -38,6 +38,21 @@ def test_capture_parses():
     }
 
 
+def test_hdr10_capture_parses():
+    path = ROOT / "captures" / "20261202-2226-video-info-hdr10-ha-log.log"
+    lines = [l[3:] for l in path.read_text(encoding="utf-8").splitlines() if l.startswith("<< ")]
+    parsed = dict(p for line in lines if (p := video_status.parse_line(line)))
+    assert parsed == {
+        "video_input_resolution": "4K 50 Hz",
+        "video_output_resolution": "4K 50 Hz",
+        "video_input_hdr": "HDR10",
+        "video_output_hdr": "HDR10",
+        "video_input_hdmi_link": "TMDS",
+        "video_output_hdmi_link": "TMDS",
+        "video_pixel_format": "22",
+    }
+
+
 @pytest.mark.parametrize(
     ("line", "expected"),
     [
