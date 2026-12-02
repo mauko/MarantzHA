@@ -42,13 +42,18 @@ from .setting_entity import DenonSettingEntity
 from .speaker_sensor import SpeakerHub
 from .speakers import SPEAKER_CONFIG_QUERY, SPEAKER_QUERY
 from .video_status import (
+    COLORIMETRY,
+    GAMING_FLAGS,
+    INPUT_COLOR_SPACE,
     INPUT_FRL,
     INPUT_HDR,
+    INPUT_PIXEL_DEPTH,
     INPUT_RESOLUTION,
+    OUTPUT_COLOR_SPACE,
     OUTPUT_FRL,
     OUTPUT_HDR,
+    OUTPUT_PIXEL_DEPTH,
     OUTPUT_RESOLUTION,
-    PIXEL_FORMAT,
     VIDEO_QUERIES,
     parse_video,
 )
@@ -88,7 +93,12 @@ async def async_setup_entry(
             DenonVideoSensor(receiver, config_entry, OUTPUT_HDR),
             DenonVideoSensor(receiver, config_entry, INPUT_FRL, diagnostic=True),
             DenonVideoSensor(receiver, config_entry, OUTPUT_FRL, diagnostic=True),
-            DenonVideoSensor(receiver, config_entry, PIXEL_FORMAT, diagnostic=True),
+            DenonVideoSensor(receiver, config_entry, INPUT_COLOR_SPACE),
+            DenonVideoSensor(receiver, config_entry, OUTPUT_COLOR_SPACE),
+            DenonVideoSensor(receiver, config_entry, INPUT_PIXEL_DEPTH),
+            DenonVideoSensor(receiver, config_entry, OUTPUT_PIXEL_DEPTH),
+            DenonVideoSensor(receiver, config_entry, COLORIMETRY, diagnostic=True),
+            DenonVideoSensor(receiver, config_entry, GAMING_FLAGS, diagnostic=True),
         ]
     )
 
@@ -288,7 +298,7 @@ class DenonLipSyncValueSensor(DenonSettingEntity, SensorEntity):
 
 
 class DenonVideoSensor(DenonTelnetEntity, SensorEntity):
-    """Video signal info: resolution, HDR format, HDMI link, pixel format."""
+    """Video signal info: resolution, HDR, colour space, pixel depth, HDMI link."""
 
     _telnet_events = ("SS",)
 
@@ -308,10 +318,10 @@ class DenonVideoSensor(DenonTelnetEntity, SensorEntity):
 
     @override
     def _handle_event(self, event: str, parameter: str) -> bool:
-        parsed = parse_video(event, parameter)
-        if parsed is None or parsed[0] != self._key or parsed[1] == self._value:
+        found, value = parse_video(event, parameter, self._key)
+        if not found or value == self._value:
             return False
-        self._value = parsed[1]
+        self._value = value
         return True
 
     @property
@@ -323,9 +333,9 @@ class DenonVideoSensor(DenonTelnetEntity, SensorEntity):
 class VideoInfoRefresher:
     """Re-asks the video info after an input or signal change.
 
-    It isn't known yet whether the receiver pushes the SSINFSIG lines by
-    itself, so after a change of input, power or audio signal (which come
-    with a new video signal too) the read-only queries are sent again, once
+    The receiver pushes SSINFSIG lines on signal changes, but not always all
+    of them (the resolution was missing from a push), so after a change of
+    input, power or audio signal the read-only queries are sent again, once
     the burst of lines has settled.
     """
 

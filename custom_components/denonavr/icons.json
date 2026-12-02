@@ -92,8 +92,23 @@
       "video_output_hdmi_link": {
         "default": "mdi:connection"
       },
-      "video_pixel_format": {
+      "video_input_color_space": {
         "default": "mdi:palette"
+      },
+      "video_output_color_space": {
+        "default": "mdi:palette"
+      },
+      "video_input_pixel_depth": {
+        "default": "mdi:palette-swatch"
+      },
+      "video_output_pixel_depth": {
+        "default": "mdi:palette-swatch"
+      },
+      "video_colorimetry": {
+        "default": "mdi:palette-outline"
+      },
+      "video_gaming_flags": {
+        "default": "mdi:controller"
       }
     },
     "binary_sensor": {

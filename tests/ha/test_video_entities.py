@@ -10,7 +10,15 @@ from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
 from .test_select import FakeReceiver, make_entry, setup
 
-VIDEO_QUERIES = ("SSINFSIGRES ?", "SSINFSIGHDR ?", "SSINFSIGFRL ?", "SSINFSIGPIX ?")
+VIDEO_QUERIES = (
+    "SSINFSIGRES ?",
+    "SSINFSIGHDR ?",
+    "SSINFSIGCOS ?",
+    "SSINFSIGPIX ?",
+    "SSINFSIGFRL ?",
+    "SSINFSIGECI ?",
+    "SSINFSIGGMS ?",
+)
 
 
 def state(hass: HomeAssistant, entity_id: str) -> str:
@@ -30,6 +38,8 @@ async def test_video_sensors_follow_answers(hass: HomeAssistant, receiver: FakeR
         "SSINFSIGFRL I---",
         "SSINFSIGFRL O---",
         "SSINFSIGPIX 11",
+        "SSINFSIGCOS 33",
+        "SSINFSIGGMS 00000000",
     ]:
         receiver.push(line)
     assert state(hass, "sensor.av_20_video_input_resolution") == "4K 24 Hz"
@@ -37,7 +47,9 @@ async def test_video_sensors_follow_answers(hass: HomeAssistant, receiver: FakeR
     assert state(hass, "sensor.av_20_video_input_hdr") == "SDR"
     assert state(hass, "sensor.av_20_video_output_hdr") == "SDR"
     assert state(hass, "sensor.av_20_video_input_hdmi_link") == "TMDS"
-    assert state(hass, "sensor.av_20_video_pixel_format_code") == "11"
+    assert state(hass, "sensor.av_20_video_input_pixel_depth") == "8 bits"
+    assert state(hass, "sensor.av_20_video_output_colour_space") == "RGB"
+    assert state(hass, "sensor.av_20_video_gaming_flags") == "00000000"
 
     registry = er.async_get(hass)
     assert registry.async_get("sensor.av_20_video_input_hdmi_link").entity_category == "diagnostic"

@@ -99,15 +99,20 @@ Capture: `captures/20261202-1955-video-info-ha-log.log`. In HA since 2026.11.2.1
 | Query → answer | Meaning |
 |---|---|
 | `SSINFSIGRES ?` → `SSINFSIGRES I4K24`, `SSINFSIGRES O4K24` | Input (`I`) / output (`O`) resolution + refresh rate. Other formats (1080p etc.) not seen yet |
-| `SSINFSIGHDR ?` → `SSINFSIGHDR I---`, `O---` | HDR format; `---` = none (SDR). HDR10/HLG/Dolby Vision spellings not seen yet |
+| `SSINFSIGHDR ?` → `SSINFSIGHDR I---`, `O---` | HDR format; `---` = none (SDR), `HDR10`, `Dolby Vision` (verified). HLG not seen yet |
 | `SSINFSIGFRL ?` → `SSINFSIGFRL I---`, `O---` | HDMI 2.1 FRL rate; `---` = none (TMDS link) |
-| `SSINFSIGPIX ?` → `SSINFSIGPIX 11` / `22` | Pixel format / colour code, one value (not split I/O). `11` = 4K24 SDR, receiver's info screen showed YCbCr 4:4:4 8 bit in and out. `22` = 4K50 HDR10 (YouTube). Decode once the info screen for `22` is known |
+| `SSINFSIGCOS ?` → `SSINFSIGCOS 33` | Colour space, input digit + output digit (order assumed). `3` = RGB (Dolby Vision, info screen) |
+| `SSINFSIGPIX ?` → `SSINFSIGPIX 11` / `22` | Pixel depth, input + output digit. `1` = 8 bits (SDR and DV, info screen). `2` seen on 4K50 HDR10 (10 or 12 bits, not confirmed) |
+| `SSINFSIGECI ?` → `SSINFSIGECI 00` | Extended colorimetry (BT.2020?). Only `00` seen, even with Dolby Vision |
+| `SSINFSIGGMS ?` → `SSINFSIGGMS 00000000` | Probably ALLM/QMS/QFT/VRR flags; info screen showed `-` for all |
 | `VSSCH ?` → `VSSCHAUTO`, `VSVPM ?` → `VSVPMAUTO`, `VSMONI ?` → `VSMONI1` | HDMI output resolution setting, video processing mode, monitor out (settings, not signal) |
 
 No reply: `SSINFSIG ?`, `SSINF ?`, `VSSC ?`, `VSASP ?` and `SSINFSIG` + CLS, CSP, COL, CLR, CLM, DEP, BIT,
 BTD, CDP, DPT, CPS, CSC, COD, VRR, ALM, QMS, FMT, CON, SPC, ENC, HDC, DSC, ASP, HDM.
-Not known yet whether the receiver pushes these by itself; HA re-asks 3 s after an input, power-on or
-audio signal (`SSINFAISSIG`) change.
+✅ Pushed by the receiver on signal changes (Dolby Vision start pushed HDR, COS, ECI, PIX, GMS, FRL,
+but not RES). HA also re-asks 3 s after an input, power-on or audio signal (`SSINFAISSIG`) change.
+Dolby Vision capture: `captures/20261202-2228-video-info-dolby-vision-ha-log.log`.
+Receiver's on-screen info for SDR 4K24: YCbCr 4:4:4, 8 bits (COS not captured then).
 
 ## No reply on AV 20 ❌
 `CV?` (no direct reply, but CV lines arrive as events), `PSRSZ ?`, `PSRSTR ?`, `ECO?`.
@@ -120,5 +125,5 @@ audio signal (`SSINFAISSIG`) change.
 - A query command for the OPDLS block (try `OPDLS ?`, `OPDLSSL ?`)
 - More `SSINFAISSIG` codes (DTS, DTS:X, TrueHD, PCM 2ch vs multich)
 - Other `OPDLSSL*TYP` values (filter without ART)
-- Video: `SSINFSIGHDR` values for Dolby Vision/HLG, other `SSINFSIGRES` formats, what the
-  `SSINFSIGPIX` code means, and whether SSINFSIG lines are pushed on a video-only change
+- Video: other `SSINFSIGCOS` codes (YCbCr 4:4:4 / 4:2:2 / 4:2:0), `SSINFSIGPIX 2`/`3` (10/12 bits),
+  `SSINFSIGRES` for 1080p, HLG, and the meaning of `ECI` and `GMS`

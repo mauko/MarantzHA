@@ -9,7 +9,18 @@ HA, Apple TV playing 4K 24 Hz SDR; captures/20261202-1955-video-info-ha-log.log)
                       SSINFSIGHDR O---    output HDR format
     SSINFSIGFRL ?  -> SSINFSIGFRL I---    HDMI 2.1 FRL link rate, "---" = none (TMDS)
                       SSINFSIGFRL O---
-    SSINFSIGPIX ?  -> SSINFSIGPIX 11      pixel format/colour code; meaning not decoded yet
+    SSINFSIGCOS ?  -> SSINFSIGCOS 33      colour space, one digit for input, one for output
+    SSINFSIGPIX ?  -> SSINFSIGPIX 11      pixel depth, one digit for input, one for output
+    SSINFSIGECI ?  -> SSINFSIGECI 00      extended colorimetry (BT.2020?), not decoded
+    SSINFSIGGMS ?  -> SSINFSIGGMS 00000000  gaming flags (ALLM/QMS/QFT?), not decoded
+
+Decoded from the receiver's on-screen Video info at the same time:
+    SDR 4K24 (Apple TV):    YCbCr 4:4:4, 8 bits in and out   -> PIX 11 (COS not read)
+    Dolby Vision 4K24:      RGB, 8 bits in and out           -> COS 33, PIX 11
+    HDR10 4K50 (YouTube):   (screen not read)                -> PIX 22
+Codes not yet matched to the screen are shown as "Code n".
+The I/O order of the two digits is assumed (input first): so far both were equal.
+The receiver pushes these lines itself on signal changes (seen 2026-12-02 22:28).
 
 No reply to: SSINFSIG ?, SSINF ?, SSINFSIG{CLS,CSP,COL,CLR,CLM,DEP,BIT,BTD,
 CDP,DPT,CPS,CSC,COD,VRR,ALM,QMS,FMT,CON,SPC,ENC,HDC,DSC,ASP,HDM} ?
@@ -27,7 +38,12 @@ INPUT_HDR = "video_input_hdr"
 OUTPUT_HDR = "video_output_hdr"
 INPUT_FRL = "video_input_hdmi_link"
 OUTPUT_FRL = "video_output_hdmi_link"
-PIXEL_FORMAT = "video_pixel_format"
+INPUT_COLOR_SPACE = "video_input_color_space"
+OUTPUT_COLOR_SPACE = "video_output_color_space"
+INPUT_PIXEL_DEPTH = "video_input_pixel_depth"
+OUTPUT_PIXEL_DEPTH = "video_output_pixel_depth"
+COLORIMETRY = "video_colorimetry"
+GAMING_FLAGS = "video_gaming_flags"
 
 KEYS = (
     INPUT_RESOLUTION,
@@ -36,7 +52,12 @@ KEYS = (
     OUTPUT_HDR,
     INPUT_FRL,
     OUTPUT_FRL,
-    PIXEL_FORMAT,
+    INPUT_COLOR_SPACE,
+    OUTPUT_COLOR_SPACE,
+    INPUT_PIXEL_DEPTH,
+    OUTPUT_PIXEL_DEPTH,
+    COLORIMETRY,
+    GAMING_FLAGS,
 )
 
 # name in the line -> (key for "I", key for "O")
@@ -46,16 +67,33 @@ _IN_OUT = {
     "FRL": (INPUT_FRL, OUTPUT_FRL),
 }
 
+# Two-digit codes: name -> (input key, output key, digit -> text).
+_DIGITS = {
+    "COS": (INPUT_COLOR_SPACE, OUTPUT_COLOR_SPACE, {"3": "RGB"}),
+    "PIX": (INPUT_PIXEL_DEPTH, OUTPUT_PIXEL_DEPTH, {"1": "8 bits"}),
+}
+
+# Codes kept as sent (diagnostic).
+_RAW = {"ECI": COLORIMETRY, "GMS": GAMING_FLAGS}
+
 # Read-only queries with a verified reply. Sent after setup and again after
-# input/signal changes (it isn't known yet whether the receiver pushes these).
-VIDEO_QUERIES = ("SSINFSIGRES ?", "SSINFSIGHDR ?", "SSINFSIGFRL ?", "SSINFSIGPIX ?")
+# input/signal changes, in case the change came without a full push.
+VIDEO_QUERIES = (
+    "SSINFSIGRES ?",
+    "SSINFSIGHDR ?",
+    "SSINFSIGCOS ?",
+    "SSINFSIGPIX ?",
+    "SSINFSIGFRL ?",
+    "SSINFSIGECI ?",
+    "SSINFSIGGMS ?",
+)
 
 NONE_VALUE = "---"
 
 # "---" means "nothing" here; what to show for it.
 _NONE_TEXT = {"HDR": "SDR", "FRL": "TMDS"}
 
-# HDR names as the receiver may send them (only "---" verified so far).
+# HDR names as the receiver sends them ("HDR10" and "Dolby Vision" verified).
 HDR_NAMES = {
     "HDR10": "HDR10",
     "HDR10+": "HDR10+",
@@ -97,22 +135,48 @@ def _format(name: str, value: str) -> str | None:
     return value
 
 
-def parse_video(event: str, parameter: str) -> tuple[str, str | None] | None:
-    """Return (key, value) for a video info line, or None if it isn't one."""
+def _digit_text(names: dict[str, str], digit: str) -> str | None:
+    if digit == "0":
+        return None  # assumed: no signal
+    return names.get(digit, f"Code {digit}")
+
+
+def parse_video_lines(event: str, parameter: str) -> list[tuple[str, str | None]]:
+    """Return the (key, value) pairs in a video info line (empty if not one).
+
+    The two-digit lines (COS, PIX) give an input and an output value.
+    """
     if event != "SS":
-        return None
+        return []
     param = parameter.strip()
     if not param.startswith("INFSIG"):
-        return None
+        return []
     name, _, value = param[6:].partition(" ")
-    if name == "PIX":
-        return PIXEL_FORMAT, value.strip() or None
+    value = value.strip()
+    if name in _DIGITS:
+        in_key, out_key, names = _DIGITS[name]
+        if len(value) != 2 or not value.isdigit():
+            return []
+        return [
+            (in_key, _digit_text(names, value[0])),
+            (out_key, _digit_text(names, value[1])),
+        ]
+    if name in _RAW:
+        return [(_RAW[name], value or None)]
     if name not in _IN_OUT or not value or value[0] not in "IO":
-        return None
+        return []
     key = _IN_OUT[name][0 if value[0] == "I" else 1]
-    return key, _format(name, value[1:])
+    return [(key, _format(name, value[1:]))]
 
 
-def parse_line(line: str) -> tuple[str, str | None] | None:
+def parse_video(event: str, parameter: str, key: str) -> tuple[bool, str | None]:
+    """Return (found, value) for one key in a video info line."""
+    for found_key, value in parse_video_lines(event, parameter):
+        if found_key == key:
+            return True, value
+    return False, None
+
+
+def parse_line(line: str) -> list[tuple[str, str | None]]:
     """Parse a full telnet line. For tests and tools."""
-    return parse_video(line[:2], line[2:])
+    return parse_video_lines(line[:2], line[2:])
