@@ -101,7 +101,7 @@ Capture: `captures/20261202-1955-video-info-ha-log.log`. In HA since 2026.11.2.1
 | `SSINFSIGRES ?` → `SSINFSIGRES I4K24`, `SSINFSIGRES O4K24` | Input (`I`) / output (`O`) resolution + refresh rate. Other formats (1080p etc.) not seen yet |
 | `SSINFSIGHDR ?` → `SSINFSIGHDR I---`, `O---` | HDR format; `---` = none (SDR), `HDR10`, `Dolby Vision` (verified). HLG not seen yet |
 | `SSINFSIGFRL ?` → `SSINFSIGFRL I---`, `O---` | HDMI 2.1 FRL rate; `---` = none (TMDS link) |
-| `SSINFSIGCOS ?` → `SSINFSIGCOS 33` | Colour space, input digit + output digit (order assumed). `3` = RGB (Dolby Vision, info screen) |
+| `SSINFSIGCOS ?` → `SSINFSIGCOS 33` | Colour space, input digit + output digit (order assumed). `2` = YCbCr 4:4:4 (SDR 4K50, info screen 2026-12-03), `3` = RGB (Dolby Vision, info screen) |
 | `SSINFSIGPIX ?` → `SSINFSIGPIX 11` / `22` | Pixel depth, input + output digit. `1` = 8 bits (SDR and DV, info screen). `2` seen on 4K50 HDR10 (10 or 12 bits, not confirmed) |
 | `SSINFSIGECI ?` → `SSINFSIGECI 00` | Extended colorimetry (BT.2020?). Only `00` seen, even with Dolby Vision |
 | `SSINFSIGGMS ?` → `SSINFSIGGMS 00000000` | Probably ALLM/QMS/QFT/VRR flags; info screen showed `-` for all |
@@ -125,5 +125,5 @@ Receiver's on-screen info for SDR 4K24: YCbCr 4:4:4, 8 bits (COS not captured th
 - A query command for the OPDLS block (try `OPDLS ?`, `OPDLSSL ?`)
 - More `SSINFAISSIG` codes (DTS, DTS:X, TrueHD, PCM 2ch vs multich)
 - Other `OPDLSSL*TYP` values (filter without ART)
-- Video: other `SSINFSIGCOS` codes (YCbCr 4:4:4 / 4:2:2 / 4:2:0), `SSINFSIGPIX 2`/`3` (10/12 bits),
+- Video: other `SSINFSIGCOS` codes (YCbCr 4:2:2 / 4:2:0), `SSINFSIGPIX 2`/`3` (10/12 bits),
   `SSINFSIGRES` for 1080p, HLG, and the meaning of `ECI` and `GMS`

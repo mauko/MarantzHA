@@ -86,6 +86,7 @@ def test_dolby_vision_capture():
         ("SSINFSIGHDR IHLG", [("video_input_hdr", "HLG")]),
         ("SSINFSIGFRL O---", [("video_output_hdmi_link", "TMDS")]),
         ("SSINFSIGCOS 33", [("video_input_color_space", "RGB"), ("video_output_color_space", "RGB")]),
+        ("SSINFSIGCOS 22", [("video_input_color_space", "YCbCr 4:4:4"), ("video_output_color_space", "YCbCr 4:4:4")]),
         ("SSINFSIGCOS 13", [("video_input_color_space", "Code 1"), ("video_output_color_space", "RGB")]),
         ("SSINFSIGPIX 11", [("video_input_pixel_depth", "8 bits"), ("video_output_pixel_depth", "8 bits")]),
         ("SSINFSIGPIX 00", [("video_input_pixel_depth", None), ("video_output_pixel_depth", None)]),
