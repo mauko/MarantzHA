@@ -1,0 +1,10 @@
+# Answers to read-only video info queries, sent through HA (denonavr.get_command)
+# on 2026-12-02 22:26 (Finnish time). Input APPLE TV (YouTube app), HDR10 content.
+# Copied from HA's debug log (logger denonavr: debug).
+<< SSINFSIGRES I4K50
+<< SSINFSIGRES O4K50
+<< SSINFSIGHDR IHDR10
+<< SSINFSIGHDR OHDR10
+<< SSINFSIGFRL I---
+<< SSINFSIGFRL O---
+<< SSINFSIGPIX 22

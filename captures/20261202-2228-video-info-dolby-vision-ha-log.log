@@ -1,0 +1,23 @@
+# Video info on 2026-12-02 22:28 (Finnish time). Input APPLE TV, Dolby Vision content, Atmos audio.
+# Copied from HA's debug log (logger denonavr: debug).
+# Answers to read-only queries (SSINFSIGRES/HDR/FRL/PIX ?):
+<< SSINFSIGRES I4K24
+<< SSINFSIGRES O4K24
+<< SSINFSIGHDR IDolby Vision
+<< SSINFSIGHDR ODolby Vision
+<< SSINFSIGFRL I---
+<< SSINFSIGFRL O---
+<< SSINFSIGPIX 11
+# Pushed unprompted 3 s later (with SYSMI Dolby Atmos and the SSHOS block):
+<< SSINFSIGHDR IDolby Vision
+<< SSINFSIGHDR ODolby Vision
+<< SSINFSIGCOS 33
+<< SSINFSIGECI 00
+<< SSINFSIGPIX 11
+<< SSINFSIGGMS 00000000
+<< SSINFSIGFRL I---
+<< SSINFSIGFRL O---
+# Answers to SSINFSIGCOS ?, SSINFSIGECI ?, SSINFSIGGMS ? (all queryable):
+<< SSINFSIGCOS 33
+<< SSINFSIGECI 00
+<< SSINFSIGGMS 00000000

@@ -135,6 +135,42 @@
       },
       "firmware_version": {
         "name": "Firmware version"
+      },
+      "video_input_resolution": {
+        "name": "Video input resolution"
+      },
+      "video_output_resolution": {
+        "name": "Video output resolution"
+      },
+      "video_input_hdr": {
+        "name": "Video input HDR"
+      },
+      "video_output_hdr": {
+        "name": "Video output HDR"
+      },
+      "video_input_hdmi_link": {
+        "name": "Video input HDMI link"
+      },
+      "video_output_hdmi_link": {
+        "name": "Video output HDMI link"
+      },
+      "video_input_color_space": {
+        "name": "Video input colour space"
+      },
+      "video_output_color_space": {
+        "name": "Video output colour space"
+      },
+      "video_input_pixel_depth": {
+        "name": "Video input pixel depth"
+      },
+      "video_output_pixel_depth": {
+        "name": "Video output pixel depth"
+      },
+      "video_colorimetry": {
+        "name": "Video colorimetry code"
+      },
+      "video_gaming_flags": {
+        "name": "Video gaming flags"
       }
     },
     "binary_sensor": {
