@@ -16,6 +16,7 @@ HA, Apple TV playing 4K 24 Hz SDR; captures/20261202-1955-video-info-ha-log.log)
 
 Decoded from the receiver's on-screen Video info at the same time:
     SDR 4K24 (Apple TV):    YCbCr 4:4:4, 8 bits in and out   -> PIX 11 (COS not read)
+    SDR 4K50 (Apple TV):    YCbCr 4:4:4 in and out           -> COS 22, PIX 11
     Dolby Vision 4K24:      RGB, 8 bits in and out           -> COS 33, PIX 11
     HDR10 4K50 (YouTube):   (screen not read)                -> PIX 22
 Codes not yet matched to the screen are shown as "Code n".
@@ -69,7 +70,7 @@ _IN_OUT = {
 
 # Two-digit codes: name -> (input key, output key, digit -> text).
 _DIGITS = {
-    "COS": (INPUT_COLOR_SPACE, OUTPUT_COLOR_SPACE, {"3": "RGB"}),
+    "COS": (INPUT_COLOR_SPACE, OUTPUT_COLOR_SPACE, {"2": "YCbCr 4:4:4", "3": "RGB"}),
     "PIX": (INPUT_PIXEL_DEPTH, OUTPUT_PIXEL_DEPTH, {"1": "8 bits"}),
 }
 
