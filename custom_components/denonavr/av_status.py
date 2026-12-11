@@ -29,6 +29,7 @@ SIGNAL_CODES = {
     "04": "Dolby Digital Plus",
     "12": "No signal",
     "25": "Dolby Atmos",
+    "34": "IMAX DTS",  # seen in HA with SYSDA "IMAX DTS", 6 input channels
 }
 
 SMART_SELECT_GROUPS = {"MOV": "Movie", "MUS": "Music", "GAM": "Game"}
