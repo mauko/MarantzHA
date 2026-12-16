@@ -19,7 +19,8 @@ async def test_values_follow_pushes(hass: HomeAssistant, receiver: FakeReceiver)
     await setup(hass, receiver, make_entry())
     # Read-only queries for the current values are sent once.
     receiver.async_send_telnet_commands.assert_any_await(
-        "PSSWL ?", "PSLFE ?", "PSBAS ?", "PSTRE ?", "PSTONE CTRL ?", "PSDRC ?", "CV?"
+        "PSSWL ?", "PSLFE ?", "PSBAS ?", "PSTRE ?", "PSTONE CTRL ?", "PSDRC ?", "CV?",
+        "SLP?", "PSMDAX ?", "VSMONI ?", "VSVPM ?", "VSSCH ?",
     )
     for line in ("PSSWL 46", "PSLFE 00", "PSBAS 50", "PSTRE 52", "PSTONE CTRL OFF",
                  "PSDRC OFF", "OPALSSET ON", "OPALSVAL 000",

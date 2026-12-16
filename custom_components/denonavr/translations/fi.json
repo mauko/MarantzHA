@@ -4,10 +4,12 @@
       "already_configured": "Laite on jo määritetty",
       "cannot_connect": "Yhdistäminen epäonnistui. Yritä uudelleen. Virta- ja verkkokaapelien irrottaminen ja uudelleenkytkeminen voi auttaa",
       "not_denonavr_manufacturer": "Ei Denon AVR -verkkovastaanotin, löydetty valmistaja ei täsmää",
-      "not_denonavr_missing": "Ei Denon AVR -verkkovastaanotin, löydetyt tiedot ovat puutteelliset"
+      "not_denonavr_missing": "Ei Denon AVR -verkkovastaanotin, löydetyt tiedot ovat puutteelliset",
+      "unique_id_mismatch": "Tässä IP-osoitteessa oleva vastaanotin ei ole tähän merkintään määritetty vastaanotin."
     },
     "error": {
-      "discovery_error": "Denon AVR -verkkovastaanotinta ei löytynyt"
+      "discovery_error": "Denon AVR -verkkovastaanotinta ei löytynyt",
+      "cannot_connect": "Yhdistäminen epäonnistui. Yritä uudelleen. Virta- ja verkkokaapelien irrottaminen ja uudelleenkytkeminen voi auttaa"
     },
     "flow_title": "{name}",
     "step": {
@@ -29,6 +31,14 @@
           "host": "Jätä tyhjäksi käyttääksesi automaattista hakua"
         },
         "description": "Oletuksena integraatio käyttää Telnet-yhteyttä vastaanottimeen reaaliaikaisia päivityksiä varten. Vastaanottimeen voi olla vain yksi Telnet-yhteys kerrallaan. Telnet-yhteyden voi poistaa käytöstä integraation asetuksista."
+      },
+      "reconfigure": {
+        "data": {
+          "host": "IP-osoite"
+        },
+        "data_description": {
+          "host": "Vastaanottimen IP-osoite."
+        }
       }
     }
   },
@@ -85,6 +95,21 @@
       },
       "drc": {
         "name": "Dynamiikan kompressio"
+      },
+      "sound_mode": {
+        "name": "Äänitila"
+      },
+      "mdax": {
+        "name": "M-DAX"
+      },
+      "sleep_timer": {
+        "name": "Uniajastin"
+      },
+      "hdmi_monitor": {
+        "name": "HDMI-näyttölähtö"
+      },
+      "video_processing_mode": {
+        "name": "Videonkäsittelytila"
       }
     },
     "sensor": {
@@ -171,6 +196,9 @@
       },
       "video_gaming_flags": {
         "name": "Videon pelitilaliput"
+      },
+      "hdmi_output_resolution": {
+        "name": "HDMI-lähdön resoluutioasetus"
       }
     },
     "binary_sensor": {
@@ -204,6 +232,9 @@
     "switch": {
       "tone_control": {
         "name": "Sävynsäätö"
+      },
+      "tactile_transducer": {
+        "name": "Täristin"
       }
     }
   }

@@ -32,6 +32,8 @@
 - [x] Dirac select options use the real filter names from `OPDLSSL{n}NAME` (fallback "Slot n"); attributes: filter type (ART), imported or empty
 - [x] Sensors from verified events: `SYSDA` (input format), `SYSMI` (decoded mode), `SSINFAISSIG`,
       `SSINFAISFSV` (sample rate), `SSSMG`, `PSDELAY`; binary sensors "Dirac Live active" and setup menu
+- [x] Rebased on HA 2026.12.2 (2026-12-16): reconfigure flow, setup retry, services enum
+- [x] Sound mode select from `OPSMLALL`, M-DAX, sleep timer, tactile transducer, HDMI monitor / video processing selects, HDMI resolution setting sensor (2026-12-16; commands not yet tried on the receiver)
 - [ ] Re-query `PSDIRAC ?` after input change if the receiver doesn't push it
 - [x] Tests with captured lines as fixtures (Dirac select + parser)
 - [x] Install on HA (via HACS custom repository), restart, verify (Dirac select, 2026-11-22)

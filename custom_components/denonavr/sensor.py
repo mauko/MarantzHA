@@ -37,6 +37,7 @@ from .av_status import (
 )
 from .const import CONF_USE_TELNET, DEFAULT_USE_TELNET
 from .entity import DenonTelnetEntity
+from .extra_settings import HDMI_RESOLUTION
 from .firmware import DenonFirmwareSensor
 from .setting_entity import DenonSettingEntity
 from .speaker_sensor import SpeakerHub
@@ -99,6 +100,7 @@ async def async_setup_entry(
             DenonVideoSensor(receiver, config_entry, OUTPUT_PIXEL_DEPTH),
             DenonVideoSensor(receiver, config_entry, COLORIMETRY, diagnostic=True),
             DenonVideoSensor(receiver, config_entry, GAMING_FLAGS, diagnostic=True),
+            DenonHdmiResolutionSettingSensor(receiver, config_entry),
         ]
     )
 
@@ -294,6 +296,21 @@ class DenonLipSyncValueSensor(DenonSettingEntity, SensorEntity):
     @property
     @override
     def native_value(self) -> int | None:
+        return self._value
+
+
+class DenonHdmiResolutionSettingSensor(DenonSettingEntity, SensorEntity):
+    """HDMI output resolution setting for the current input (VSSCH)."""
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, receiver: DenonAVR, config_entry: DenonavrConfigEntry) -> None:
+        """Initialize the sensor."""
+        super().__init__(receiver, config_entry, HDMI_RESOLUTION, ("VS",))
+
+    @property
+    @override
+    def native_value(self) -> str | None:
         return self._value
 
 

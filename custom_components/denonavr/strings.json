@@ -4,15 +4,25 @@
       "already_configured": "[%key:common::config_flow::abort::already_configured_device%]",
       "cannot_connect": "Failed to connect, please try again, disconnecting mains power and Ethernet cables and reconnecting them may help",
       "not_denonavr_manufacturer": "Not a Denon AVR network receiver, discovered manufacturer did not match",
-      "not_denonavr_missing": "Not a Denon AVR network receiver, discovery information not complete"
+      "not_denonavr_missing": "Not a Denon AVR network receiver, discovery information not complete",
+      "unique_id_mismatch": "The receiver at this IP address is not the receiver configured for this entry."
     },
     "error": {
+      "cannot_connect": "[%key:component::denonavr::config::abort::cannot_connect%]",
       "discovery_error": "Failed to discover a Denon AVR network receiver"
     },
     "flow_title": "{name}",
     "step": {
       "confirm": {
         "description": "Please confirm adding the receiver"
+      },
+      "reconfigure": {
+        "data": {
+          "host": "[%key:common::config_flow::data::ip%]"
+        },
+        "data_description": {
+          "host": "The IP address of your receiver."
+        }
       },
       "select": {
         "data": {
@@ -85,6 +95,21 @@
       },
       "drc": {
         "name": "Dynamic range compression"
+      },
+      "sound_mode": {
+        "name": "Sound mode"
+      },
+      "mdax": {
+        "name": "M-DAX"
+      },
+      "sleep_timer": {
+        "name": "Sleep timer"
+      },
+      "hdmi_monitor": {
+        "name": "HDMI monitor output"
+      },
+      "video_processing_mode": {
+        "name": "Video processing mode"
       }
     },
     "sensor": {
@@ -171,6 +196,9 @@
       },
       "video_gaming_flags": {
         "name": "Video gaming flags"
+      },
+      "hdmi_output_resolution": {
+        "name": "HDMI output resolution setting"
       }
     },
     "binary_sensor": {
@@ -204,6 +232,9 @@
     "switch": {
       "tone_control": {
         "name": "Tone control"
+      },
+      "tactile_transducer": {
+        "name": "Tactile transducer"
       }
     }
   }

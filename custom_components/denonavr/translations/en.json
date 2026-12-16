@@ -4,10 +4,12 @@
       "already_configured": "Device is already configured",
       "cannot_connect": "Failed to connect, please try again, disconnecting mains power and Ethernet cables and reconnecting them may help",
       "not_denonavr_manufacturer": "Not a Denon AVR network receiver, discovered manufacturer did not match",
-      "not_denonavr_missing": "Not a Denon AVR network receiver, discovery information not complete"
+      "not_denonavr_missing": "Not a Denon AVR network receiver, discovery information not complete",
+      "unique_id_mismatch": "The receiver at this IP address is not the receiver configured for this entry."
     },
     "error": {
-      "discovery_error": "Failed to discover a Denon AVR network receiver"
+      "discovery_error": "Failed to discover a Denon AVR network receiver",
+      "cannot_connect": "Failed to connect, please try again, disconnecting mains power and Ethernet cables and reconnecting them may help"
     },
     "flow_title": "{name}",
     "step": {
@@ -29,6 +31,14 @@
           "host": "Leave blank to use auto-discovery"
         },
         "description": "By default, this integration uses a Telnet connection to your receiver to receive real-time updates. Only one Telnet connection to your receiver can be established at a time. The Telnet connection can be disabled after setting up the integration."
+      },
+      "reconfigure": {
+        "data": {
+          "host": "IP address"
+        },
+        "data_description": {
+          "host": "The IP address of your receiver."
+        }
       }
     }
   },
@@ -85,6 +95,21 @@
       },
       "drc": {
         "name": "Dynamic range compression"
+      },
+      "sound_mode": {
+        "name": "Sound mode"
+      },
+      "mdax": {
+        "name": "M-DAX"
+      },
+      "sleep_timer": {
+        "name": "Sleep timer"
+      },
+      "hdmi_monitor": {
+        "name": "HDMI monitor output"
+      },
+      "video_processing_mode": {
+        "name": "Video processing mode"
       }
     },
     "sensor": {
@@ -171,6 +196,9 @@
       },
       "video_gaming_flags": {
         "name": "Video gaming flags"
+      },
+      "hdmi_output_resolution": {
+        "name": "HDMI output resolution setting"
       }
     },
     "binary_sensor": {
@@ -204,6 +232,9 @@
     "switch": {
       "tone_control": {
         "name": "Tone control"
+      },
+      "tactile_transducer": {
+        "name": "Tactile transducer"
       }
     }
   }

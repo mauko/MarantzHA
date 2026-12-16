@@ -1,4 +1,4 @@
-"""Select entities for Denon AVR receivers (Dirac Live filter slot)."""
+"""Select entities for Denon AVR receivers (Dirac filter, sound mode, settings)."""
 
 from __future__ import annotations
 
@@ -21,8 +21,24 @@ from . import DenonavrConfigEntry
 from .audio_settings import DRC, DRC_CODES, DRC_OPTIONS
 from .const import CONF_MANUFACTURER, CONF_USE_TELNET, DEFAULT_USE_TELNET, DOMAIN
 from .dirac_slots import DiracSlotTracker
+from .extra_settings import (
+    HDMI_MONITOR,
+    HDMI_MONITOR_CODES,
+    HDMI_MONITOR_OPTIONS,
+    MDAX,
+    MDAX_CODES,
+    MDAX_OPTIONS,
+    SLEEP_CHOICES,
+    SLEEP_TIMER,
+    VIDEO_PROCESSING,
+    VIDEO_PROCESSING_CODES,
+    VIDEO_PROCESSING_OPTIONS,
+    sleep_command,
+    sleep_option,
+)
+from .sound_modes import SoundModeList, command_for
 from .entity import DenonTelnetEntity
-from .setting_entity import DenonSettingEntity
+from .setting_entity import DenonSettingEntity, async_send
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -48,6 +64,11 @@ async def async_setup_entry(
             DenonDimmerSelect(receiver, config_entry),
             DenonSpeakerPresetSelect(receiver, config_entry),
             DenonDrcSelect(receiver, config_entry),
+            DenonSoundModeSelect(receiver, config_entry),
+            DenonMdaxSelect(receiver, config_entry),
+            DenonSleepTimerSelect(receiver, config_entry),
+            DenonHdmiMonitorSelect(receiver, config_entry),
+            DenonVideoProcessingSelect(receiver, config_entry),
         ]
     )
 
@@ -219,3 +240,147 @@ class DenonDrcSelect(DenonSettingEntity, SelectEntity):
     @override
     async def async_select_option(self, option: str) -> None:
         await self._async_send(f"PSDRC {DRC_CODES[option]}")
+
+
+class DenonSoundModeSelect(DenonTelnetEntity, SelectEntity, RestoreEntity):
+    """Sound mode, limited to the modes the receiver offers for the current signal.
+
+    The options come from the OPSMLALL list the receiver pushes after signal and
+    input changes. Modes HA has no command for are shown but can't be selected.
+    """
+
+    _telnet_events = ("OP",)
+
+    def __init__(self, receiver: DenonAVR, config_entry: DenonavrConfigEntry) -> None:
+        """Initialize the entity."""
+        super().__init__(receiver, config_entry, "sound_mode")
+        self._modes = SoundModeList()
+
+    @override
+    def _handle_event(self, event: str, parameter: str) -> bool:
+        return self._modes.handle_op_parameter(parameter)
+
+    @property
+    @override
+    def options(self) -> list[str]:
+        return self._modes.options
+
+    @property
+    @override
+    def current_option(self) -> str | None:
+        selected = self._modes.selected
+        return selected.name if selected else None
+
+    @property
+    @override
+    def extra_state_attributes(self) -> dict[str, Any]:
+        attrs = self._modes.as_attributes()
+        attrs["not_selectable"] = [
+            name for name in self._modes.options if command_for(name) is None
+        ]
+        return attrs
+
+    @override
+    async def async_select_option(self, option: str) -> None:
+        if (command := command_for(option)) is None:
+            raise HomeAssistantError(
+                f"Selecting {option} from Home Assistant isn't supported yet"
+            )
+        await async_send(self._receiver, command)
+        # The receiver pushes a new OPSMLALL list with the new selection.
+
+    @override
+    async def async_added_to_hass(self) -> None:
+        """Restore the last list; the receiver has no query for it."""
+        await super().async_added_to_hass()
+        if (last_state := await self.async_get_last_state()) is not None:
+            self._modes.restore_from_attributes(dict(last_state.attributes))
+
+
+class DenonMdaxSelect(DenonSettingEntity, SelectEntity):
+    """M-DAX compressed audio restorer (PSMDAX)."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, receiver: DenonAVR, config_entry: DenonavrConfigEntry) -> None:
+        """Initialize the entity."""
+        super().__init__(receiver, config_entry, MDAX, ("PS",))
+        self._attr_options = list(MDAX_OPTIONS.values())
+
+    @property
+    @override
+    def current_option(self) -> str | None:
+        return self._value
+
+    @override
+    async def async_select_option(self, option: str) -> None:
+        await self._async_send(f"PSMDAX {MDAX_CODES[option]}")
+
+
+class DenonSleepTimerSelect(DenonSettingEntity, SelectEntity):
+    """Sleep timer (SLP). Shows the minutes left when the receiver reports them."""
+
+    def __init__(self, receiver: DenonAVR, config_entry: DenonavrConfigEntry) -> None:
+        """Initialize the entity."""
+        super().__init__(receiver, config_entry, SLEEP_TIMER, ("SLP",))
+
+    @property
+    @override
+    def options(self) -> list[str]:
+        options = [sleep_option(m) for m in SLEEP_CHOICES]
+        if (current := self.current_option) is not None and current not in options:
+            options.append(current)
+        return options
+
+    @property
+    @override
+    def current_option(self) -> str | None:
+        return sleep_option(self._value)
+
+    @override
+    async def async_select_option(self, option: str) -> None:
+        try:
+            command = sleep_command(option)
+        except ValueError as err:
+            raise HomeAssistantError(str(err)) from err
+        await self._async_send(command)
+
+
+class DenonHdmiMonitorSelect(DenonSettingEntity, SelectEntity):
+    """HDMI monitor output (VSMONI)."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, receiver: DenonAVR, config_entry: DenonavrConfigEntry) -> None:
+        """Initialize the entity."""
+        super().__init__(receiver, config_entry, HDMI_MONITOR, ("VS",))
+        self._attr_options = list(HDMI_MONITOR_OPTIONS.values())
+
+    @property
+    @override
+    def current_option(self) -> str | None:
+        return self._value
+
+    @override
+    async def async_select_option(self, option: str) -> None:
+        await self._async_send(f"VSMONI{HDMI_MONITOR_CODES[option]}")
+
+
+class DenonVideoProcessingSelect(DenonSettingEntity, SelectEntity):
+    """Video processing mode (VSVPM)."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, receiver: DenonAVR, config_entry: DenonavrConfigEntry) -> None:
+        """Initialize the entity."""
+        super().__init__(receiver, config_entry, VIDEO_PROCESSING, ("VS",))
+        self._attr_options = list(VIDEO_PROCESSING_OPTIONS.values())
+
+    @property
+    @override
+    def current_option(self) -> str | None:
+        return self._value
+
+    @override
+    async def async_select_option(self, option: str) -> None:
+        await self._async_send(f"VSVPM{VIDEO_PROCESSING_CODES[option]}")

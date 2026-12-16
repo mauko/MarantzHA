@@ -20,6 +20,7 @@ No Home Assistant imports.
 
 from __future__ import annotations
 
+from .extra_settings import EXTRA_QUERIES, parse_extra
 from .speakers import CHANNEL_NAMES, parse_level
 
 SUBWOOFER_LEVEL = "subwoofer_level"
@@ -47,6 +48,7 @@ SETTINGS_QUERIES = (
     "PSTONE CTRL ?",
     "PSDRC ?",
     "CV?",
+    *EXTRA_QUERIES,
 )
 
 # Channels in CV lines that aren't speakers (tactile transducer etc.).
@@ -68,6 +70,8 @@ def tone_code(db: int) -> str:
 
 def parse_setting(event: str, parameter: str) -> tuple[str, object] | None:
     """Parse one telnet event into (key, value), or None."""
+    if (extra := parse_extra(event, parameter)) is not None:
+        return extra
     param = parameter.strip()
     if event == "PS":
         name, _, value = param.partition(" ")

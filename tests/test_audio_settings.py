@@ -55,7 +55,7 @@ def test_captured_lines(line, key, value):
 
 @pytest.mark.parametrize(
     "line",
-    ["PSSWL ON", "PSSWL2 50", "CVEND", "CVTTR ON", "CVTTR 50", "PSLFC OFF", "OPALSDSP ON",
+    ["PSSWL ON", "PSSWL2 50", "CVEND", "PSLFC OFF", "OPALSDSP ON",
      "PSDRC X", "PSDELAY 162", "SSLEVFL 50"],
 )
 def test_other_lines_ignored(line):

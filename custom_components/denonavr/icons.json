@@ -23,6 +23,21 @@
       },
       "drc": {
         "default": "mdi:arrow-collapse-vertical"
+      },
+      "sound_mode": {
+        "default": "mdi:surround-sound"
+      },
+      "mdax": {
+        "default": "mdi:music-note-plus"
+      },
+      "sleep_timer": {
+        "default": "mdi:sleep"
+      },
+      "hdmi_monitor": {
+        "default": "mdi:monitor"
+      },
+      "video_processing_mode": {
+        "default": "mdi:video-image"
       }
     },
     "sensor": {
@@ -109,6 +124,9 @@
       },
       "video_gaming_flags": {
         "default": "mdi:controller"
+      },
+      "hdmi_output_resolution": {
+        "default": "mdi:monitor-screenshot"
       }
     },
     "binary_sensor": {
@@ -142,6 +160,9 @@
     "switch": {
       "tone_control": {
         "default": "mdi:tune"
+      },
+      "tactile_transducer": {
+        "default": "mdi:vibrate"
       }
     }
   }
