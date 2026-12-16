@@ -80,7 +80,7 @@ class FakeReceiver:
 
     def push(self, line: str) -> None:
         """Simulate a telnet line the way denonavr parses and dispatches it."""
-        event = "DIM" if line.startswith("DIM") else line[:2]
+        event = next((e for e in ("DIM", "SLP") if line.startswith(e)), line[:2])
         parameter = line[len(event):]
         if line.startswith("PSDIRAC "):
             value = line[8:]

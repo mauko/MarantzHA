@@ -95,6 +95,21 @@
       },
       "drc": {
         "name": "Dynamiikan kompressio"
+      },
+      "sound_mode": {
+        "name": "Äänitila"
+      },
+      "mdax": {
+        "name": "M-DAX"
+      },
+      "sleep_timer": {
+        "name": "Uniajastin"
+      },
+      "hdmi_monitor": {
+        "name": "HDMI-näyttölähtö"
+      },
+      "video_processing_mode": {
+        "name": "Videonkäsittelytila"
       }
     },
     "sensor": {
@@ -181,6 +196,9 @@
       },
       "video_gaming_flags": {
         "name": "Videon pelitilaliput"
+      },
+      "hdmi_output_resolution": {
+        "name": "HDMI-lähdön resoluutioasetus"
       }
     },
     "binary_sensor": {
@@ -214,6 +232,9 @@
     "switch": {
       "tone_control": {
         "name": "Sävynsäätö"
+      },
+      "tactile_transducer": {
+        "name": "Täristin"
       }
     }
   }

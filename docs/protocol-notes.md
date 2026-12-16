@@ -69,7 +69,7 @@ have changed since.
 | `SSINFAISFSV 48K` / `441` / `NON` | Sample rate (`441` = 44.1 kHz) |
 | `OPINFASP 2222…` / `OPINFINS 1111…` | Per-channel bitmaps (active speakers / input channels); decode later |
 | `SSSMG MOV`/`MUS` | Smart Select group (movie/music/game) |
-| `OPSMLALL MOV021Dolby Atmos` … `OPSMLALL END` | Available sound modes list. The 3rd digit `1` marks the currently selected one |
+| `OPSMLALL MOV021Dolby Atmos` … `OPSMLALL END` | Available sound modes for the current signal. After `SMLALL `: group (`MOV`/`MUS`/`GAM`/`PUR`), 2-digit position, `1` = selected, name. In HA as `select.av_20_sound_mode` (`sound_modes.py`); no query known |
 | `MSSMART0` | Smart Select slot |
 
 ## Other settings ✅

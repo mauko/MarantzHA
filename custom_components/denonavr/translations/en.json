@@ -95,6 +95,21 @@
       },
       "drc": {
         "name": "Dynamic range compression"
+      },
+      "sound_mode": {
+        "name": "Sound mode"
+      },
+      "mdax": {
+        "name": "M-DAX"
+      },
+      "sleep_timer": {
+        "name": "Sleep timer"
+      },
+      "hdmi_monitor": {
+        "name": "HDMI monitor output"
+      },
+      "video_processing_mode": {
+        "name": "Video processing mode"
       }
     },
     "sensor": {
@@ -181,6 +196,9 @@
       },
       "video_gaming_flags": {
         "name": "Video gaming flags"
+      },
+      "hdmi_output_resolution": {
+        "name": "HDMI output resolution setting"
       }
     },
     "binary_sensor": {
@@ -214,6 +232,9 @@
     "switch": {
       "tone_control": {
         "name": "Tone control"
+      },
+      "tactile_transducer": {
+        "name": "Tactile transducer"
       }
     }
   }

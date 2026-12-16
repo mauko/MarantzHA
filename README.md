@@ -72,6 +72,12 @@ available.
 | `sensor.av_20_<speaker>_level` | Per-speaker channel level (dB), one per configured speaker; Dirac stores these per filter | `SSLEV*` |
 | `sensor.av_20_<speaker>_delay` | Per-speaker Dirac delay (ms) while a Dirac filter is active, with a `relative_acoustic_distance_m` attribute (extra distance vs the acoustically closest speaker) | `SSSDE*` + `SSSDESTP 01S` |
 | `sensor.av_20_<speaker>_distance` | Per-speaker distance (m) while Dirac is Off. The delay sensors are unavailable and hidden while Dirac is Off, and the distance sensors while a filter is on | `SSSDE*` + `SSSDESTP 01M` |
+| `select.av_20_sound_mode` | Sound mode, limited to the modes the receiver offers for the current signal (attributes: `group` Movie/Music/Game/Pure, `modes`, `not_selectable`). Restored after an HA restart. **Changes what you hear**; the MS commands behind it are from the protocol and not yet tried on the AV 20 | `OPSMLALL` |
+| `select.av_20_m_dax` | M-DAX compressed audio restorer Off/Low/Medium/High | `PSMDAX` |
+| `select.av_20_sleep_timer` | Sleep timer: Off or 15–120 min (shows the minutes left when the receiver reports them) | `SLP` |
+| `switch.av_20_tactile_transducer` | Tactile transducer on/off, attribute `level_db` | `CVTTR` |
+| `select.av_20_hdmi_monitor_output`, `select.av_20_video_processing_mode` | HDMI monitor out (Auto/1/2), video processing (Auto/Game/Movie/Bypass) | `VSMONI`, `VSVPM` |
+| `sensor.av_20_hdmi_output_resolution_setting` | Output resolution setting for the current input (diagnostic) | `VSSCH` |
 
 The Dirac select falls back to "Slot n" until the receiver pushes the names (e.g. after an input
 change). The receiver has no known query for `SYSDA`/`SYSMI`, so those show "unknown" after an HA
