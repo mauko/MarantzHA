@@ -29,7 +29,7 @@ Copy `custom_components/denonavr/` to `/config/custom_components/denonavr/` and 
 
 ### Notes
 It overrides the built-in integration (same domain), so the existing "AV 20" entry keeps working. It is
-a copy of HA **2026.11.2**: after an HA update, refresh it from the new core version before restarting
+a copy of HA **2026.12.2**: after an HA update, refresh it from the new core version before restarting
 (or uninstall it in HACS to go back to the built-in one). The integration's "Use Telnet connection"
 option must be on for the Dirac select.
 
