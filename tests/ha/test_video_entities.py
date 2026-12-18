@@ -70,4 +70,25 @@ async def test_video_requeried_after_input_change(hass: HomeAssistant, receiver:
 
     async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=5))
     await hass.async_block_till_done()
-    receiver.async_send_telnet_commands.assert_awaited_once_with(*VIDEO_QUERIES)
+    receiver.async_send_telnet_commands.assert_awaited_once_with(
+        *VIDEO_QUERIES, "OPINFASP ?", "OPINFINS ?"
+    )
+
+
+async def test_channels_requeried_when_stream_starts(
+    hass: HomeAssistant, receiver: FakeReceiver
+):
+    """Switching to NET pushed idle channel maps; playback only sent a sample rate."""
+    await setup(hass, receiver, make_entry())
+    assert any(
+        call.args == ("OPINFASP ?", "OPINFINS ?")
+        for call in receiver.async_send_telnet_commands.await_args_list
+    )
+    receiver.async_send_telnet_commands.reset_mock()
+
+    receiver.push("SSINFAISFSV 441")
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=5))
+    await hass.async_block_till_done()
+    receiver.async_send_telnet_commands.assert_awaited_once_with(
+        *VIDEO_QUERIES, "OPINFASP ?", "OPINFINS ?"
+    )

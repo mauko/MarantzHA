@@ -44,6 +44,20 @@ async def test_signal_sensors_follow_pushes(hass: HomeAssistant, receiver: FakeR
     assert state(hass, "sensor.av_20_input_signal") == "No signal"
     assert state(hass, "sensor.av_20_sample_rate") == STATE_UNKNOWN
 
+    # HEOS/network files (seen 2026-12-18): 16 = WAV, 18 = FLAC.
+    receiver.push("SSINFAISSIG 18")
+    receiver.push("SYSDA FLAC                 ")
+    assert state(hass, "sensor.av_20_input_signal") == "FLAC"
+
+    # A code that isn't mapped yet falls back to the input format text.
+    receiver.push("SSINFAISSIG 17")
+    assert state(hass, "sensor.av_20_input_signal") == "FLAC"
+    receiver.push("SYSDA MP3                  ")
+    assert state(hass, "sensor.av_20_input_signal") == "MP3"
+    assert hass.states.get("sensor.av_20_input_signal").attributes["code"] == "17"
+    receiver.push("SYSDA Unknown              ")
+    assert state(hass, "sensor.av_20_input_signal") == "Unknown (17)"
+
 
 async def test_library_backed_sensors(hass: HomeAssistant, receiver: FakeReceiver):
     await setup(hass, receiver, make_entry())
