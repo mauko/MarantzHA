@@ -51,6 +51,12 @@ SETTINGS_QUERIES = (
     *EXTRA_QUERIES,
 )
 
+# Read-only queries for the channel maps (verified 2026-12-18: each answers
+# one OPINFASP / OPINFINS line). The receiver pushes them on input changes,
+# but not when a network stream starts playing after the input switch, so
+# they are asked again after signal changes (see sensor.VideoInfoRefresher).
+CHANNEL_QUERIES = ("OPINFASP ?", "OPINFINS ?")
+
 # Channels in CV lines that aren't speakers (tactile transducer etc.).
 NOT_CHANNELS = {"TTR", "END"}
 

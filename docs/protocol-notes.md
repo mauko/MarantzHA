@@ -65,7 +65,7 @@ have changed since.
 | `MSDOLBY ATMOS`, `MSDOLBY AUDIO-DD+`, `MSDOLBY AUDIO-DSUR`, `MSMULTI CH IN`, `MSSTEREO` | Sound mode (raw) |
 | `SYSMI Dolby Atmos` / `SYSMI Multi Ch In` | Human-readable sound mode |
 | `SYSDA Dolby Atmos` / `SYSDA PCM` / `SYSDA Unknown` | Input audio format (space-padded) |
-| `SSINFAISSIG 25` | Signal code: 02=PCM, 04=DD+, 12=none/analog?, 25=Atmos, 34=IMAX DTS (map more as seen) |
+| `SSINFAISSIG 25` | Signal code: 02=PCM, 04=DD+, 12=none/analog?, 16=WAV, 18=FLAC (HEOS/NET files), 25=Atmos, 34=IMAX DTS (map more as seen; unmapped codes show the SYSDA text in HA) |
 | `SSINFAISFSV 48K` / `441` / `NON` | Sample rate (`441` = 44.1 kHz) |
 | `OPINFASP 2222…` / `OPINFINS 1111…` | Per-channel bitmaps (active speakers / input channels); decode later |
 | `SSSMG MOV`/`MUS` | Smart Select group (movie/music/game) |
@@ -88,7 +88,10 @@ renames), `SSHOS*` (HDMI/CEC settings), `SSPTSLSTHD*` (HDMI input assignments).
   (FL FR C SW SL SR SBL SBR?) is not verified.
 - `OPINFINS <20 digits>`: input signal channels, 2 = present (Atmos 7.1 bed: first 8 are 2).
 - `OPALSSET ON|OFF` auto lip sync, `OPALSVAL 000` its value (ms, assumed), `OPALSDSP ON|OFF` unknown.
-- Pushed on input/signal changes; no query known, so they are unknown after a restart until the next change.
+- Pushed on input/signal changes. `OPINFASP ?` and `OPINFINS ?` are read-only queries (verified 2026-12-18,
+  `OPINF ?` gets no reply). After switching to NET the receiver pushed all-idle maps before the stream
+  started and did not push them again when it began playing (only `SSINFAISFSV 441`), so HA re-asks
+  both a few seconds after each `SSINFAISSIG`/`SSINFAISFSV`/`SI`/`PWON` line and at startup.
 
 ## Video signal info ✅ (read-only queries, verified 2026-12-02)
 Sent through HA (`denonavr.get_command`) with Apple TV playing 4K 24 Hz SDR, and again at 22:26 with
