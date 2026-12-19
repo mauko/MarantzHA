@@ -28,6 +28,7 @@ SIGNAL_CODES = {
     "02": "PCM",
     "04": "Dolby Digital Plus",
     "12": "No signal",
+    "18": "Network",  # seen in HA on NET (HEOS/Tidal, 44.1 kHz FLAC stereo)
     "25": "Dolby Atmos",
     "34": "IMAX DTS",  # seen in HA with SYSDA "IMAX DTS", 6 input channels
 }
