@@ -88,6 +88,20 @@ def playing_channels(pattern: str | None) -> set[str] | None:
     return playing
 
 
+def set_up_channels(pattern: str | None) -> set[str] | None:
+    """Channels marked 1 or 2 in OPINFASP, or None if the pattern can't tell.
+
+    The digits stay non-zero for every configured speaker whatever is playing.
+    All subwoofers share the SW digit; SSSPCSWF tells how many there are.
+    """
+    if not pattern or len(pattern) < len(ASP_ORDER):
+        return None
+    set_up = {ch for ch, digit in zip(ASP_ORDER, pattern) if digit != "0"}
+    if "SW" in set_up:
+        set_up |= {"SW2", "SW3", "SW4"}
+    return set_up or None
+
+
 def speaker_list(
     channels: set[str] | list[str],
     levels: dict[str, float],

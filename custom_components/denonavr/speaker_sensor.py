@@ -20,7 +20,7 @@ from denonavr import DenonAVR
 from . import DenonavrConfigEntry
 from .audio_settings import ACTIVE_SPEAKERS, parse_setting
 from .entity import DenonTelnetEntity
-from .layout import layout_name, speaker_list
+from .layout import POSITIONS, layout_name, set_up_channels, speaker_list
 from .speakers import (
     DELAY,
     DISTANCE,
@@ -59,6 +59,9 @@ class SpeakerHub:
     it, since those are only sent for configured speakers. Whether the
     numbers are distances (Dirac Off) or delays (Dirac filter) is only known
     from the SSSDESTP line that ends the block.
+
+    A dump can also list every channel the receiver knows, so once OPINFASP
+    has told which outputs are set up, the others get no sensors.
     """
 
     def __init__(
@@ -79,6 +82,10 @@ class SpeakerHub:
         # Number of subwoofers from the speaker config (SSSPCSWF). The
         # SSSDE answers include every sub output, set up or not.
         self.sub_count: int | None = None
+        # Channels that are set up according to OPINFASP, None until known.
+        self.set_up: set[str] | None = None
+        # Values of channels ignored because OPINFASP says they aren't set up.
+        self._ignored: dict[str, int] = {}
         self._query_pending = False
         self._entities: dict[tuple[str, str], SpeakerSensor] = {}
         self.layout = SpeakerLayoutSensor(self, receiver, config_entry)
@@ -86,15 +93,7 @@ class SpeakerHub:
     @callback
     def async_start(self) -> None:
         """Recreate sensors known from earlier runs and start listening."""
-        registry = er.async_get(self._hass)
-        channels = set()
-        for entry in er.async_entries_for_config_entry(registry, self._entry.entry_id):
-            if entry.domain != "sensor" or UNIQUE_ID_MARK not in (entry.unique_id or ""):
-                continue
-            suffix = entry.unique_id.rsplit(UNIQUE_ID_MARK, 1)[1]
-            kind, _, channel = suffix.partition("_")
-            if kind in KINDS and channel:
-                channels.add(channel.upper())
+        channels = set(self._registered().values())
         self._add([self.layout])
         for channel in sorted(channels):
             self._add_speaker(channel)
@@ -102,6 +101,19 @@ class SpeakerHub:
         self._entry.async_on_unload(
             lambda: self._receiver.unregister_callback("SS", self._callback)
         )
+
+    def _registered(self) -> dict[str, str]:
+        """Entity id -> channel of the speaker sensors in the registry."""
+        registry = er.async_get(self._hass)
+        found = {}
+        for entry in er.async_entries_for_config_entry(registry, self._entry.entry_id):
+            if entry.domain != "sensor" or UNIQUE_ID_MARK not in (entry.unique_id or ""):
+                continue
+            suffix = entry.unique_id.rsplit(UNIQUE_ID_MARK, 1)[1]
+            kind, _, channel = suffix.partition("_")
+            if kind in KINDS and channel:
+                found[entry.entity_id] = channel.upper()
+        return found
 
     def delay(self, channel: str) -> float | None:
         """Delay in ms for a channel, if the receiver reports delays."""
@@ -161,8 +173,53 @@ class SpeakerHub:
                 self._remove_speaker(channel)
         self._write((DELAY, DISTANCE))
 
-    def _add_speaker(self, channel: str) -> None:
+    def _not_set_up(self, channel: str) -> bool:
+        """A channel the receiver knows but that has no speaker."""
         if self._extra_sub(channel):
+            return True
+        return self.set_up is not None and channel in POSITIONS and channel not in self.set_up
+
+    @callback
+    def set_active_pattern(self, pattern: str | None) -> None:
+        """OPINFASP is known: keep only the speakers that are set up."""
+        set_up = set_up_channels(pattern)
+        if set_up is None or set_up == self.set_up:
+            return
+        self.set_up = set_up
+        self._drop_not_set_up()
+        # Speakers set up since their distance was reported.
+        for channel in sorted(set_up & self._ignored.keys()):
+            self.raw_distances[channel] = self._ignored.pop(channel)
+            self._add_speaker(channel)
+        self._write((DELAY, DISTANCE))
+
+    @callback
+    def restore_active_pattern(self, pattern: str | None) -> None:
+        """Use the pattern saved before a restart until the receiver sends one."""
+        if self.set_up is not None or (set_up := set_up_channels(pattern)) is None:
+            return
+        self.set_up = set_up
+
+        # The sensors may still be on their way in; remove them after that.
+        @callback
+        def _drop(_now: Any) -> None:
+            self._drop_not_set_up()
+
+        self._entry.async_on_unload(async_call_later(self._hass, 5, _drop))
+
+    @callback
+    def _drop_not_set_up(self) -> None:
+        for channel in {ch for _, ch in self._entities}:
+            if self._not_set_up(channel):
+                self._remove_speaker(channel)
+        # Left from an earlier run, for channels that got no sensors this time.
+        registry = er.async_get(self._hass)
+        for entity_id, channel in self._registered().items():
+            if self._not_set_up(channel):
+                registry.async_remove(entity_id)
+
+    def _add_speaker(self, channel: str) -> None:
+        if self._not_set_up(channel):
             return
         new = []
         for kind in KINDS:
@@ -216,7 +273,9 @@ class SpeakerHub:
 
     def channels(self) -> set[str]:
         """Configured speakers (the ones with sensors)."""
-        return {ch for kind, ch in self._entities if kind == DELAY}
+        return {
+            ch for kind, ch in self._entities if kind == DELAY and not self._not_set_up(ch)
+        }
 
     def _write(self, kinds: tuple[str, ...], channel: str | None = None) -> None:
         for (kind, ch), entity in list(self._entities.items()):
@@ -254,6 +313,9 @@ class SpeakerHub:
         if (DISTANCE, channel) not in self._entities:
             if self._query_pending:
                 return  # query answers include speakers that aren't set up
+            if self._not_set_up(channel):
+                self._ignored[channel] = parsed.value
+                return
             self.raw_distances[channel] = parsed.value
             self._add_speaker(channel)
         else:
@@ -380,6 +442,7 @@ class SpeakerLayoutSensor(DenonTelnetEntity, RestoreEntity, SensorEntity):
         if (last := await self.async_get_last_state()) is not None:
             pattern = last.attributes.get("active_pattern")
             self._pattern = pattern if isinstance(pattern, str) else None
+            self._hub.restore_active_pattern(self._pattern)
 
     @override
     def _handle_event(self, event: str, parameter: str) -> bool:
@@ -387,6 +450,7 @@ class SpeakerLayoutSensor(DenonTelnetEntity, RestoreEntity, SensorEntity):
         if parsed is None or parsed[0] != ACTIVE_SPEAKERS or parsed[1] == self._pattern:
             return False
         self._pattern = str(parsed[1])
+        self._hub.set_active_pattern(self._pattern)
         return True
 
     @property
