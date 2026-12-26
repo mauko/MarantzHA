@@ -34,7 +34,8 @@ Verified on Markus's AV 20 at 10.1.1.22 from `captures/20261122-2227-first-probe
 
 A slot change only pushes `SSSDE<ch>` lines when the values change. Slot 1 → 2 (same delays) pushed
 just `SSSDESTP 01S`. So HA asks `SSSDE ?` once after setup and only updates speakers it already knows from
-a pushed dump.
+a pushed dump. A full 32-channel dump can still arrive outside that query (seen in HA 2026-12-26 as a
+"10.2.20" layout), so channels marked 0 in `OPINFASP` never get sensors, and existing ones are removed.
 
 Dirac delays: the sub is the 0 ms reference (its own latency), so the common ~12 ms offset is not
 distance. Only the differences matter: a larger delay = acoustically closer, 1 ms ≈ 0.343 m. HA shows

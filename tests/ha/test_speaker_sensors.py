@@ -323,3 +323,89 @@ def test_layout_names():
         "FL", "FR", "C", "SW", "SW2", "SW3", "SW4", "SL", "SR", "SBL", "SBR",
         "FHL", "FHR", "RHL", "RHR",
     }
+
+
+PLAYING = "OPINFASP 22222222022000022000000000000000"
+FULL_DUMP = Path(__file__).resolve().parents[2] / "captures" / "20261123-1750-sssde-query-ha-log.log"
+
+
+def push_full_dump(receiver: FakeReceiver) -> None:
+    """All 33 channels, as answered to SSSDE ?, set up or not."""
+    for line in received_lines(FULL_DUMP):
+        receiver.push(line)
+
+
+def layout_state(hass: HomeAssistant) -> str:
+    return hass.states.get("sensor.av_20_speaker_layout").state
+
+
+async def test_full_dump_keeps_only_set_up_speakers(
+    hass: HomeAssistant, receiver: FakeReceiver
+):
+    """A dump of every channel once made the layout "10.2.20"."""
+    await setup(hass, receiver, make_entry())
+    finish_startup_query(receiver)
+    receiver.push("SSSPCSWF 2SP")
+    push_full_dump(receiver)
+    await hass.async_block_till_done()
+    assert layout_state(hass) == "10.2.20"
+
+    # The channel map arrives: channels without a speaker go away.
+    receiver.push(PLAYING)
+    await hass.async_block_till_done()
+    layout = hass.states.get("sensor.av_20_speaker_layout")
+    assert layout.state == "7.2.4"
+    assert layout.attributes["speaker_count"] == 13
+    registry = er.async_get(hass)
+    for kind in ("level", "delay", "distance"):
+        assert registry.async_get(f"sensor.av_20_top_front_left_{kind}") is None
+        assert registry.async_get(f"sensor.av_20_front_left_{kind}") is not None
+    # Defaults of the removed channels don't skew the relative distances.
+    fl = next(s for s in layout.attributes["speakers"] if s["channel"] == "FL")
+    assert fl["relative_distance_m"] == 0.34
+
+    # Another full dump doesn't bring them back.
+    push_full_dump(receiver)
+    await hass.async_block_till_done()
+    assert layout_state(hass) == "7.2.4"
+
+    # Front wides get set up later: they appear with the next channel map.
+    receiver.push("OPINFASP 22222222022000022002200000000000")
+    await hass.async_block_till_done()
+    assert layout_state(hass) == "9.2.4"
+
+
+async def test_restored_pattern_removes_extra_speakers(
+    hass: HomeAssistant, receiver: FakeReceiver
+):
+    """Sensors left from an earlier full dump go away after a restart."""
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    for channel, name in (("fl", "front_left"), ("tfl", "top_front_left")):
+        registry.async_get_or_create(
+            "sensor", "denonavr", f"123456789-speaker_distance_{channel}",
+            config_entry=entry, suggested_object_id=f"av_20_{name}_distance",
+        )
+    mock_restore_cache(
+        hass,
+        [State("sensor.av_20_speaker_layout", "10.2.20",
+               {"active_pattern": PLAYING.split()[1]})],
+    )
+    await setup(hass, receiver, entry)
+    assert layout_state(hass) == "1.0"
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=6))
+    await hass.async_block_till_done()
+    assert registry.async_get("sensor.av_20_top_front_left_distance") is None
+    assert registry.async_get("sensor.av_20_front_left_distance") is not None
+
+
+def test_set_up_channels():
+    from custom_components.denonavr.layout import layout_name, set_up_channels
+
+    idle = set_up_channels("11111111011000011000000000000000")
+    assert idle == set_up_channels("22121111011000011000000000000000")
+    assert layout_name(idle - {"SW2", "SW3", "SW4"}) == "7.1.4"
+    assert set_up_channels(None) is None
+    assert set_up_channels("22") is None
+    assert set_up_channels("0" * 32) is None
