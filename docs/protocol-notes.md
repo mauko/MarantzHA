@@ -66,7 +66,7 @@ have changed since.
 | `MSDOLBY ATMOS`, `MSDOLBY AUDIO-DD+`, `MSDOLBY AUDIO-DSUR`, `MSMULTI CH IN`, `MSSTEREO` | Sound mode (raw) |
 | `SYSMI Dolby Atmos` / `SYSMI Multi Ch In` | Human-readable sound mode |
 | `SYSDA Dolby Atmos` / `SYSDA PCM` / `SYSDA Unknown` | Input audio format (space-padded) |
-| `SSINFAISSIG 25` | Signal code: 02=PCM, 04=DD+, 12=none/analog?, 25=Atmos, 34=IMAX DTS (map more as seen) |
+| `SSINFAISSIG 25` | Signal code: 02=PCM, 04=DD+, 12=none/analog?, 24=Atmos in DD+ (seen 2026-12-27), 25=Atmos, 34=IMAX DTS (map more as seen) |
 | `SSINFAISFSV 48K` / `441` / `NON` | Sample rate (`441` = 44.1 kHz) |
 | `OPINFASP 2222…` / `OPINFINS 1111…` | Per-channel bitmaps (active speakers / input channels); decode later |
 | `SSSMG MOV`/`MUS` | Smart Select group (movie/music/game) |

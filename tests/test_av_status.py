@@ -61,6 +61,7 @@ def test_every_captured_status_line_parses():
 
 
 def test_signal_names():
+    assert av_status.signal_name("24") == "Dolby Atmos (DD+)"
     assert av_status.signal_name("25") == "Dolby Atmos"
     assert av_status.signal_name("01") == "Analog"
     assert av_status.signal_name("04") == "Dolby Digital Plus"
