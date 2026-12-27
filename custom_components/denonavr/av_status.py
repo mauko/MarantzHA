@@ -28,6 +28,7 @@ SIGNAL_CODES = {
     "02": "PCM",
     "04": "Dolby Digital Plus",
     "12": "No signal",
+    "24": "Dolby Atmos (DD+)",  # seen in HA with SYSDA "Dolby Atmos - DD+"
     "25": "Dolby Atmos",
     "34": "IMAX DTS",  # seen in HA with SYSDA "IMAX DTS", 6 input channels
 }
