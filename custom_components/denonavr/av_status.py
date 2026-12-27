@@ -28,6 +28,8 @@ SIGNAL_CODES = {
     "02": "PCM",
     "04": "Dolby Digital Plus",
     "12": "No signal",
+    "16": "WAV",  # HEOS/network file, seen with SYSDA "WAV" (2026-12-18)
+    "18": "FLAC",  # HEOS/network file, seen with SYSDA "FLAC" (2026-12-18)
     "25": "Dolby Atmos",
     "34": "IMAX DTS",  # seen in HA with SYSDA "IMAX DTS", 6 input channels
 }
@@ -61,11 +63,20 @@ def parse_sample_rate(value: str) -> float | None:
     return None
 
 
-def signal_name(code: str | None) -> str | None:
-    """Return a readable name for a SSINFAISSIG code."""
+def signal_name(code: str | None, input_format: str | None = None) -> str | None:
+    """Return a readable name for a SSINFAISSIG code.
+
+    For a code not mapped yet, the receiver's own input format text (SYSDA)
+    is used when there is one, so e.g. a new network file format still reads
+    as "MP3" rather than "Unknown (17)".
+    """
     if code is None:
         return None
-    return SIGNAL_CODES.get(code, f"Unknown ({code})")
+    if code in SIGNAL_CODES:
+        return SIGNAL_CODES[code]
+    if input_format and input_format.upper() != "UNKNOWN":
+        return input_format
+    return f"Unknown ({code})"
 
 
 def parse_status(event: str, parameter: str) -> tuple[str, str | float | None] | None:

@@ -21,6 +21,7 @@ from . import DenonavrConfigEntry
 from .audio_settings import (
     ACTIVE_SPEAKERS,
     AUTO_LIP_SYNC_VALUE,
+    CHANNEL_QUERIES,
     INPUT_CHANNELS,
     count_playing,
     count_set_up,
@@ -31,6 +32,7 @@ from .av_status import (
     INPUT_FORMAT,
     INPUT_SIGNAL,
     SAMPLE_RATE,
+    SIGNAL_CODES,
     SMART_SELECT_GROUP,
     parse_status,
     signal_name,
@@ -118,6 +120,7 @@ async def async_setup_entry(
         try:
             await receiver.async_send_telnet_commands(*INITIAL_QUERIES)
             await receiver.async_send_telnet_commands(*VIDEO_QUERIES)
+            await receiver.async_send_telnet_commands(*CHANNEL_QUERIES)
             # Speaker delays/distances are only pushed when they change, so
             # ask once. The answer lists every channel, configured or not.
             # The speaker config tells how many subwoofers there are (the
@@ -166,11 +169,23 @@ class DenonSignalSensor(DenonStatusSensor):
     def __init__(self, receiver: DenonAVR, config_entry: DenonavrConfigEntry) -> None:
         """Initialize the sensor."""
         super().__init__(receiver, config_entry, INPUT_SIGNAL)
+        self._input_format: str | None = None
+
+    @override
+    def _handle_event(self, event: str, parameter: str) -> bool:
+        parsed = parse_status(event, parameter)
+        if parsed is not None and parsed[0] == INPUT_FORMAT:
+            # Fallback name for codes that aren't mapped yet.
+            if parsed[1] == self._input_format:
+                return False
+            self._input_format = parsed[1]
+            return self._value is not None and self._value not in SIGNAL_CODES
+        return super()._handle_event(event, parameter)
 
     @property
     @override
     def native_value(self) -> str | None:
-        return signal_name(self._value)
+        return signal_name(self._value, self._input_format)
 
     @property
     @override
@@ -348,12 +363,15 @@ class DenonVideoSensor(DenonTelnetEntity, SensorEntity):
 
 
 class VideoInfoRefresher:
-    """Re-asks the video info after an input or signal change.
+    """Re-asks the video info and channel maps after an input or signal change.
 
     The receiver pushes SSINFSIG lines on signal changes, but not always all
     of them (the resolution was missing from a push), so after a change of
     input, power or audio signal the read-only queries are sent again, once
-    the burst of lines has settled.
+    the burst of lines has settled. The same goes for the channel maps
+    (OPINFASP/OPINFINS): after switching to NET they were pushed while the
+    stream hadn't started (all idle) and not again when it began playing,
+    which only showed up as a new sample rate (SSINFAISFSV).
     """
 
     DELAY = 3.0
@@ -385,7 +403,7 @@ class VideoInfoRefresher:
             return
         if event == "PW" and parameter.strip() != "ON":
             return
-        if event == "SS" and not parameter.startswith("INFAISSIG"):
+        if event == "SS" and not parameter.startswith(("INFAISSIG", "INFAISFSV")):
             return
         if self._cancel:
             self._cancel()
@@ -396,6 +414,8 @@ class VideoInfoRefresher:
         if not self._receiver.telnet_connected:
             return
         try:
-            await self._receiver.async_send_telnet_commands(*VIDEO_QUERIES)
+            await self._receiver.async_send_telnet_commands(
+                *VIDEO_QUERIES, *CHANNEL_QUERIES
+            )
         except DenonAvrError as err:
             _LOGGER.debug("Video info queries failed: %s", err)
